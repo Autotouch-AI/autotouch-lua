@@ -24,6 +24,9 @@ jobs:
       - name: Set up LuaRocks
         uses: leafo/gh-actions-luarocks@v4
 
+      - name: Install upload dependencies
+        run: luarocks install dkjson
+
       - name: Lint rockspec
         run: luarocks lint autotouch-0.1.0-1.rockspec
 
