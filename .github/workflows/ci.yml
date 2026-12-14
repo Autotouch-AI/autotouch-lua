@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lua:
+          - "5.1"
+          - "5.2"
+          - "5.3"
+          - "5.4"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Lua ${{ matrix.lua }}
+        uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: ${{ matrix.lua }}
+
+      - name: Set up LuaRocks
+        uses: leafo/gh-actions-luarocks@v4
+
+      - name: Lint rockspec
+        run: luarocks lint autotouch-0.1.0-1.rockspec
+
+      - name: Build and install rock locally
+        run: luarocks make autotouch-0.1.0-1.rockspec
+
+      - name: Verify installed rock loads cleanly
+        working-directory: /tmp
+        run: lua -e 'local autotouch = require("autotouch"); assert(autotouch._VERSION == "0.1.0")'
+
+      - name: Run unit tests
+        run: lua spec/autotouch_spec.lua
